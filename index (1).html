@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Антифейк за 5 секунд — Интерактивный тренажёр</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #F5F4F0;
+            --bg-card: #FFFFFF;
+            --bg-dark: #0F0F11;
+            --text-main: #141416;
+            --text-muted: #5E5E66;
+            --accent: #E63946;
+            --accent-soft: rgba(230, 57, 70, 0.12);
+            --success: #168049;
+            --border: #E4E2DA;
+            --radius: 20px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            line-height: 1.5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 460px;
+            padding: 18px 16px 36px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 12px;
+            border-bottom: 1.5px solid var(--text-main);
+            margin-bottom: 16px;
+        }
+
+        .badge-top {
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            background: var(--text-main);
+            color: #FFF;
+            padding: 4px 9px;
+            border-radius: 6px;
+        }
+
+        .author-tag {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        /* Tabs */
+        .tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            background: #E8E6DF;
+            padding: 5px;
+            border-radius: 14px;
+            margin-bottom: 18px;
+        }
+
+        .tab-btn {
+            border: none;
+            background: transparent;
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn.active {
+            background: var(--bg-card);
+            color: var(--text-main);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+        }
+
+        /* Views */
+        .view {
+            display: none;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .view.active {
+            display: flex;
+        }
+
+        /* Start Screen */
+        .hero-card {
+            background: linear-gradient(155deg, #18181B 0%, #09090B 100%);
+            color: #FFFFFF;
+            border-radius: var(--radius);
+            padding: 26px 22px;
+            margin-bottom: 16px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.14);
+        }
+
+        .hero-kicker {
+            display: inline-block;
+            color: #FF5A67;
+            background: rgba(230, 57, 70, 0.16);
+            padding: 4px 10px;
+            border-radius: 99px;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 12px;
+        }
+
+        .hero-title {
+            font-size: 28px;
+            font-weight: 900;
+            line-height: 1.12;
+            letter-spacing: -0.02em;
+            margin-bottom: 12px;
+        }
+
+        .hero-desc {
+            font-size: 14px;
+            color: #D4D4D8;
+            line-height: 1.55;
+            margin-bottom: 20px;
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255,255,255,0.12);
+        }
+
+        .stat-item strong {
+            display: block;
+            font-size: 17px;
+            font-weight: 800;
+            color: #FFF;
+        }
+
+        .stat-item span {
+            font-size: 11px;
+            color: #A1A1AA;
+        }
+
+        .btn-primary {
+            width: 100%;
+            background: var(--accent);
+            color: #FFF;
+            border: none;
+            padding: 16px 20px;
+            border-radius: 14px;
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(230, 57, 70, 0.28);
+            touch-action: manipulation;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        /* Quiz Header */
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .step-indicator {
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .timer-pill {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--bg-dark);
+            color: #FFF;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .timer-pill.danger {
+            background: var(--accent);
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 6px;
+            background: #E0DDD4;
+            border-radius: 99px;
+            overflow: hidden;
+            margin-bottom: 14px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* Feed Card (Simulated Reels/Shorts + Voice) */
+        .feed-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: 0 10px 26px rgba(0,0,0,0.06);
+            margin-bottom: 14px;
+        }
+
+        .media-stage {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 11;
+            background: #121215;
+            overflow: hidden;
+        }
+
+        /* Live camera motion effect over video/image */
+        .media-content {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transform-origin: center center;
+            animation: liveCamMotion 7s ease-in-out infinite alternate;
+        }
+
+        @keyframes liveCamMotion {
+            0% { transform: scale(1.02) translate(0px, 0px); }
+            50% { transform: scale(1.08) translate(-4px, -2px); }
+            100% { transform: scale(1.04) translate(4px, 2px); }
+        }
+
+        .media-stage.blurred .media-content {
+            filter: blur(20px) brightness(0.45);
+            animation: none;
+        }
+
+        /* Reels UI Overlay */
+        .reels-hud {
+            position: absolute;
+            inset: 0;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            pointer-events: none;
+            background: linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0) 35%, rgba(0,0,0,0.65) 100%);
+        }
+
+        .hud-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .rec-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(0,0,0,0.55);
+            backdrop-filter: blur(6px);
+            color: #FFF;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 99px;
+        }
+
+        .rec-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #FF3B30;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.25; }
+        }
+
+        .hud-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            color: #FFF;
+        }
+
+        .hud-subtitle {
+            background: rgba(0,0,0,0.68);
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            max-width: 82%;
+        }
+
+        .hud-timeline {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 3px;
+            background: rgba(255,255,255,0.85);
+            width: 100%;
+            transform-origin: left;
+            animation: timelineRun 6s linear forwards;
+        }
+
+        @keyframes timelineRun {
+            from { transform: scaleX(0); }
+            to { transform: scaleX(1); }
+        }
+
+        .time-up-overlay {
+            position: absolute;
+            inset: 0;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+            color: #FFF;
+            background: rgba(15,15,17,0.68);
+            z-index: 5;
+        }
+
+        .time-up-overlay.visible {
+            display: flex;
+        }
+
+        .time-up-overlay span {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #FF5A67;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .time-up-overlay strong {
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        .feed-meta {
+            padding: 15px 16px;
+        }
+
+        .feed-source {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .feed-caption {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-main);
+            line-height: 1.35;
+        }
+
+        /* Realistic Voice Player */
+        .audio-widget {
+            display: none;
+            align-items: center;
+            gap: 12px;
+            margin-top: 12px;
+            padding: 10px 12px;
+            background: #F4F3EE;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+        }
+
+        .audio-widget.visible {
+            display: flex;
+        }
+
+        .play-voice-btn {
+            background: var(--accent);
+            color: #FFF;
+            border: none;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            touch-action: manipulation;
+        }
+
+        .wave-bars {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            height: 24px;
+            flex: 1;
+        }
+
+        .wave-bars span {
+            display: block;
+            width: 3px;
+            background: var(--text-main);
+            border-radius: 2px;
+            height: 7px;
+            opacity: 0.45;
+        }
+
+        .wave-bars.playing span {
+            background: var(--accent);
+            opacity: 1;
+            animation: wave 0.45s infinite alternate;
+        }
+
+        .wave-bars.playing span:nth-child(even) {
+            animation-delay: 0.15s;
+        }
+
+        @keyframes wave {
+            from { height: 5px; }
+            to { height: 22px; }
+        }
+
+        /* Choice Buttons - Fixed for all mobile browsers */
+        .choice-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .choice-btn {
+            padding: 16px 10px;
+            border-radius: 14px;
+            border: 2px solid var(--text-main);
+            background: var(--bg-card);
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            touch-action: manipulation;
+            user-select: none;
+        }
+
+        .choice-btn.fake-btn {
+            background: var(--text-main);
+            color: #FFF;
+        }
+
+        .choice-btn:active {
+            transform: scale(0.97);
+        }
+
+        /* Feedback Card */
+        .feedback-card {
+            display: none;
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 18px;
+            border: 1px solid var(--border);
+            border-left: 6px solid var(--text-main);
+            margin-top: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+        }
+
+        .feedback-card.visible {
+            display: block;
+        }
+
+        .feedback-card.correct { border-left-color: var(--success); }
+        .feedback-card.wrong { border-left-color: var(--accent); }
+
+        .feedback-status {
+            font-size: 14px;
+            font-weight: 900;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .feedback-card.correct .feedback-status { color: var(--success); }
+        .feedback-card.wrong .feedback-status { color: var(--accent); }
+
+        .clue-pill {
+            display: inline-block;
+            font-size: 12px;
+            font-weight: 700;
+            background: #F1EFE9;
+            padding: 6px 10px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .feedback-text {
+            font-size: 14px;
+            color: var(--text-main);
+            line-height: 1.5;
+            margin-bottom: 16px;
+        }
+
+        /* Results */
+        .result-box {
+            background: linear-gradient(155deg, #18181B 0%, #09090B 100%);
+            color: #FFF;
+            border-radius: var(--radius);
+            padding: 26px 20px;
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .score-big {
+            font-size: 56px;
+            font-weight: 900;
+            line-height: 1;
+            color: var(--accent);
+            margin: 10px 0;
+        }
+
+        .result-verdict {
+            font-size: 20px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .result-sub {
+            font-size: 14px;
+            color: #D4D4D8;
+            margin-bottom: 18px;
+        }
+
+        .share-hint {
+            background: rgba(255,255,255,0.08);
+            border: 1px dashed rgba(255,255,255,0.28);
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            color: #F4F4F5;
+            line-height: 1.45;
+        }
+
+        /* Guide */
+        .guide-title {
+            font-size: 22px;
+            font-weight: 900;
+            margin-bottom: 6px;
+        }
+
+        .guide-lead {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        .rule-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .rule-num {
+            width: 30px;
+            height: 30px;
+            border-radius: 9px;
+            background: var(--text-main);
+            color: #FFF;
+            font-weight: 800;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .rule-card:first-of-type .rule-num {
+            background: var(--accent);
+        }
+
+        .rule-content h3 {
+            font-size: 15px;
+            font-weight: 800;
+            margin-bottom: 3px;
+        }
+
+        .rule-content p {
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.45;
+        }
+
+        .footer-note {
+            text-align: center;
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: auto;
+            padding-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <span class="badge-top">Проект • 10 класс</span>
+        <span class="author-tag">Масутов Масут</span>
+    </header>
+
+    <div class="tabs">
+        <button type="button" class="tab-btn active" id="tab-test">⚡ Тест-тренажёр</button>
+        <button type="button" class="tab-btn" id="tab-guide">🛡 Памятка 5 сек</button>
+    </div>
+
+    <!-- VIEW 1: TEST -->
+    <div class="view active" id="view-test">
+        <!-- Intro -->
+        <div id="screen-start">
+            <div class="hero-card">
+                <div class="hero-kicker">Эпоха постправды</div>
+                <h1 class="hero-title">Антифейк за 5 секунд</h1>
+                <p class="hero-desc">
+                    В ленте Shorts и кружочках Telegram у тебя есть всего 6 секунд, чтобы понять — перед тобой живой человек или нейросеть. Проверь свою внимательность на реальных сценариях.
+                </p>
+                <div class="stats-row">
+                    <div class="stat-item">
+                        <strong>6</strong>
+                        <span>ситуаций</span>
+                    </div>
+                    <div class="stat-item">
+                        <strong>6 сек</strong>
+                        <span>на ролик</span>
+                    </div>
+                    <div class="stat-item">
+                        <strong>Аудио</strong>
+                        <span>и видео-кейсы</span>
+                    </div>
+                </div>
+            </div>
+            <button type="button" class="btn-primary" id="btn-start">Начать эксперимент</button>
+        </div>
+
+        <!-- Quiz -->
+        <div id="screen-quiz" style="display: none;">
+            <div class="quiz-header">
+                <span class="step-indicator" id="step-label">Ситуация 1 из 6</span>
+                <div class="timer-pill" id="timer-pill">⏱ <span id="timer-val">6</span> сек</div>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+
+            <div class="feed-card">
+                <div class="media-stage" id="media-stage">
+                    <img class="media-content" id="case-img" src="" alt="Кадр">
+                    <div class="reels-hud" id="reels-hud">
+                        <div class="hud-top">
+                            <span class="rec-badge"><span class="rec-dot"></span> <span id="hud-tag">REELS • LIVE</span></span>
+                            <span class="rec-badge">00:06</span>
+                        </div>
+                        <div class="hud-bottom">
+                            <div class="hud-subtitle" id="hud-sub">Субтитры ролика...</div>
+                        </div>
+                        <div class="hud-timeline" id="hud-timeline"></div>
+                    </div>
+                    <div class="time-up-overlay" id="time-up-overlay">
+                        <span>Скролл завершён</span>
+                        <strong>Кадр скрыт! Выбери ответ по памяти</strong>
+                    </div>
+                </div>
+
+                <div class="feed-meta">
+                    <div class="feed-source" id="case-source">@source</div>
+                    <div class="feed-caption" id="case-caption">Описание...</div>
+
+                    <div class="audio-widget" id="audio-widget">
+                        <button type="button" class="play-voice-btn" id="play-voice-btn">▶</button>
+                        <div class="wave-bars" id="wave-bars">
+                            <span></span><span></span><span></span><span></span><span></span>
+                            <span></span><span></span><span></span><span></span><span></span>
+                            <span></span><span></span><span></span><span></span><span></span>
+                        </div>
+                        <span style="font-size: 11px; font-weight: 800; color: #444;" id="audio-duration">Звук • 0:05</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="choice-grid" id="choice-grid">
+                <button type="button" class="choice-btn" id="btn-real">✅ Реальность</button>
+                <button type="button" class="choice-btn fake-btn" id="btn-fake">🤖 Дипфейк</button>
+            </div>
+
+            <div class="feedback-card" id="feedback-card">
+                <div class="feedback-status" id="feedback-status">Верно!</div>
+                <div class="clue-pill" id="feedback-clue">Маркер: ...</div>
+                <p class="feedback-text" id="feedback-text">Разбор...</p>
+                <button type="button" class="btn-primary" id="btn-next">Следующая ситуация →</button>
+            </div>
+        </div>
+
+        <!-- Results -->
+        <div id="screen-result" style="display: none;">
+            <div class="result-box">
+                <div class="hero-kicker">Итог эксперимента</div>
+                <div class="score-big" id="final-score">0 / 6</div>
+                <div class="result-verdict" id="final-verdict">Вердикт</div>
+                <p class="result-sub" id="final-desc">Описание</p>
+                <div class="share-hint">
+                    📸 <strong>Для статистики 10 класса:</strong> сделай скриншот этого экрана и отправь Масуту в личку (или отметь свой балл в опросе в чате)!
+                </div>
+            </div>
+
+            <button type="button" class="btn-primary" style="margin-bottom: 10px;" id="btn-to-guide">Открыть памятку «4 точки проверки»</button>
+            <button type="button" class="tab-btn" style="width: 100%; background: #E5E3DC; color: #161616;" id="btn-restart">Пройти ещё раз</button>
+        </div>
+    </div>
+
+    <!-- VIEW 2: GUIDE -->
+    <div class="view" id="view-guide">
+        <h2 class="guide-title">Правило 4 точек за 5 секунд</h2>
+        <p class="guide-lead">Когда видишь сенсационное видео или получаешь срочное голосовое, выключи автопилот и проверь 4 детали:</p>
+
+        <div class="rule-card">
+            <div class="rule-num">01</div>
+            <div class="rule-content">
+                <h3>Глаза и световые блики</h3>
+                <p>Настоящие глаза одинаково отражают источник света (окно, лампу). У дипфейка блики часто не совпадают или «плывут», а человек моргает неестественно редко.</p>
+            </div>
+        </div>
+
+        <div class="rule-card">
+            <div class="rule-num">02</div>
+            <div class="rule-content">
+                <h3>Граница лица, волос и шеи</h3>
+                <p>При повороте головы нейросеть «мылит» линию подбородка и мелкие пряди волос. Обрати внимание на кожу: она бывает слишком гладкой, как пластик, без пор.</p>
+            </div>
+        </div>
+
+        <div class="rule-card">
+            <div class="rule-num">03</div>
+            <div class="rule-content">
+                <h3>Дыхание и интонация голоса</h3>
+                <p>Синтезированный голос звучит слишком ровно, без естественных вдохов перед длинной фразой, а эмоции на лице могут не совпадать с тревогой в голосе.</p>
+            </div>
+        </div>
+
+        <div class="rule-card">
+            <div class="rule-num">04</div>
+            <div class="rule-content">
+                <h3>Проверка на эмоцию (Эффект постправды)</h3>
+                <p>Если ролик или кружочек давит на страх, срочность или халяву («переведи сейчас», «завтра всё закроют») — это главный триггер манипуляции. Перезвони человеку лично.</p>
+            </div>
+        </div>
+
+        <button type="button" class="btn-primary" style="margin-top: 8px;" id="btn-back-test">Вернуться к тесту</button>
+    </div>
+
+    <div class="footer-note">
+        Индивидуальный проект • Масутов Масут Мурадович • 2026
+    </div>
+</div>
+
+<script>
+(function() {
+    var cases = [
+        {
+            source: "Telegram • Кружочек от друга",
+            tag: "ВИДЕО • 00:05",
+            subtitle: "«Брат, выручи, карту заблокировали, скинь 3000 на этот номер до вечера...»",
+            caption: "Друг прислал видеосообщение в полумраке подъезда с просьбой срочно перевести деньги",
+            img: "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=800&q=80",
+            isFake: true,
+            hasAudio: true,
+            voiceText: "Брат, выручи, карту заблокировали, скинь три тысячи на этот номер до вечера.",
+            clue: "Voice Cloning + Face-Swap (Схема мошенников)",
+            explanation: "Это дипфейк-атака. Мошенники взламывают аккаунт, берут старые кружочки друга и через нейросеть подменяют речь. Выдают: давление на срочность, тёмное освещение (чтобы скрыть артефакты) и ровная интонация без вдохов."
+        },
+        {
+            source: "YouTube Shorts • Интервью",
+            tag: "SHORTS • HD",
+            subtitle: "«Мы тестировали этот алгоритм почти восемь месяцев перед релизом...»",
+            caption: "Фрагмент подкаста с разработчиком на технологической конференции",
+            img: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=80",
+            isFake: false,
+            hasAudio: false,
+            voiceText: "",
+            clue: "Естественная мимика, поры кожи и симметричные блики",
+            explanation: "Это реальная запись. Видны естественные мимические складки у глаз, текстура кожи при боковом освещении и чёткие, одинаковые отражения софитов в обоих зрачках."
+        },
+        {
+            source: "TikTok / Reels • Срочная новость",
+            tag: "СРОЧНО • РЕПОСТ",
+            subtitle: "«С первого числа доступ ко всем мессенджерам будет платным — 499 рублей...»",
+            caption: "Вирусный ролик с «ведущим новостей», который пересылают в родительские чаты",
+            img: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80",
+            isFake: true,
+            hasAudio: true,
+            voiceText: "С первого числа доступ ко всем мессенджерам будет платным. Срочно перешлите это видео.",
+            clue: "Эпоха постправды + «пластиковое» лицо",
+            explanation: "Это классический дипфейк для накрутки охватов и паники. Обрати внимание на слишком сглаженную кожу без теней и искусственно размытый фон, который «плывёт» вокруг волос."
+        },
+        {
+            source: "VK Клипы • Репортаж с улицы",
+            tag: "ПРЯМОЙ ЭФИР",
+            subtitle: "«Сейчас находимся на центральной площади, здесь уже собрались участники...»",
+            caption: "Вечернее включение корреспондента при естественном уличном освещении",
+            img: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=800&q=80",
+            isFake: false,
+            hasAudio: false,
+            voiceText: "",
+            clue: "Честная физика теней и чёткий контур волос",
+            explanation: "Это настоящее видео. Свет уличных фонарей создаёт естественную глубокую тень на шее и воротнике, а мелкие волоски на границе с ночным фоном не размываются в «мыло»."
+        },
+        {
+            source: "Telegram • Голосовое от «директора школы»",
+            tag: "АУДИО • 00:05",
+            subtitle: "«Здравствуйте, срочно подтвердите данные для списков ЕГЭ по ссылке...»",
+            caption: "Голосовое сообщение с незнакомого аккаунта, но голосом знакомого руководителя",
+            img: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=800&q=80",
+            isFake: true,
+            hasAudio: true,
+            voiceText: "Здравствуйте, срочно подтвердите данные для списков экзамена по ссылке ниже.",
+            clue: "Аудио-дипфейк (Клонирование голоса)",
+            explanation: "Это синтезированный голос. Для клонирования достаточно 15 секунд речи из открытого выступления. Признаки фейка: отсутствие фонового шума кабинета, «стерильная» пауза между словами и требование перейти по ссылке."
+        },
+        {
+            source: "Reels • Закулисье съёмок",
+            tag: "BACKSTAGE",
+            subtitle: "«Проверяем свет перед дублем, камера мотор...»",
+            caption: "Рабочий кадр со съёмочной площадки студенческого короткого метра",
+            img: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=800&q=80",
+            isFake: false,
+            hasAudio: false,
+            voiceText: "",
+            clue: "Согласованность освещения и мелких деталей",
+            explanation: "Это реальная съёмка. Контровой свет в студии корректно подсвечивает контур плеч и волос, а выражение глаз полностью соответствует повороту головы."
+        }
+    ];
+
+    var currentIdx = 0;
+    var score = 0;
+    var timerInterval = null;
+    var timeLeft = 6;
+    var answered = false;
+
+    function safeSpeak(text) {
+        try {
+            if (window.speechSynthesis && typeof SpeechSynthesisUtterance !== "undefined") {
+                window.speechSynthesis.cancel();
+                var utter = new SpeechSynthesisUtterance(text);
+                utter.lang = "ru-RU";
+                utter.rate = 1.06;
+                utter.pitch = 0.94;
+                utter.onend = function() {
+                    stopWaveUI();
+                };
+                utter.onerror = function() {
+                    stopWaveUI();
+                };
+                window.speechSynthesis.speak(utter);
+                return true;
+            }
+        } catch (e) {}
+        return false;
+    }
+
+    function stopAudio() {
+        try {
+            if (window.speechSynthesis) {
+                window.speechSynthesis.cancel();
+            }
+        } catch (e) {}
+        stopWaveUI();
+    }
+
+    function stopWaveUI() {
+        var bars = document.getElementById("wave-bars");
+        var btn = document.getElementById("play-voice-btn");
+        if (bars) bars.classList.remove("playing");
+        if (btn) btn.textContent = "▶";
+    }
+
+    function switchTab(tabName) {
+        stopAudio();
+        document.getElementById("tab-test").classList.toggle("active", tabName === "test");
+        document.getElementById("tab-guide").classList.toggle("active", tabName === "guide");
+        document.getElementById("view-test").classList.toggle("active", tabName === "test");
+        document.getElementById("view-guide").classList.toggle("active", tabName === "guide");
+    }
+
+    function startQuiz() {
+        currentIdx = 0;
+        score = 0;
+        document.getElementById("screen-start").style.display = "none";
+        document.getElementById("screen-result").style.display = "none";
+        document.getElementById("screen-quiz").style.display = "block";
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        answered = false;
+        stopAudio();
+        var item = cases[currentIdx];
+
+        document.getElementById("step-label").textContent = "Ситуация " + (currentIdx + 1) + " из " + cases.length;
+        document.getElementById("progress-fill").style.width = ((currentIdx / cases.length) * 100) + "%";
+
+        var mediaStage = document.getElementById("media-stage");
+        mediaStage.classList.remove("blurred");
+        document.getElementById("time-up-overlay").classList.remove("visible");
+
+        // Restart timeline animation cleanly
+        var timeline = document.getElementById("hud-timeline");
+        timeline.style.animation = "none";
+        timeline.offsetHeight;
+        timeline.style.animation = "timelineRun 6s linear forwards";
+
+        document.getElementById("case-img").src = item.img;
+        document.getElementById("hud-tag").textContent = item.tag;
+        document.getElementById("hud-sub").textContent = item.subtitle;
+        document.getElementById("case-source").textContent = item.source;
+        document.getElementById("case-caption").textContent = item.caption;
+
+        var audioWidget = document.getElementById("audio-widget");
+        if (item.hasAudio) {
+            audioWidget.classList.add("visible");
+        } else {
+            audioWidget.classList.remove("visible");
+        }
+
+        document.getElementById("choice-grid").style.display = "grid";
+        var fbCard = document.getElementById("feedback-card");
+        fbCard.classList.remove("visible", "correct", "wrong");
+
+        startTimer();
+    }
+
+    function startTimer() {
+        if (timerInterval) clearInterval(timerInterval);
+        timeLeft = 6;
+        var timerVal = document.getElementById("timer-val");
+        var timerPill = document.getElementById("timer-pill");
+        timerVal.textContent = timeLeft;
+        timerPill.classList.remove("danger");
+
+        timerInterval = setInterval(function() {
+            timeLeft--;
+            timerVal.textContent = timeLeft;
+            if (timeLeft <= 2) {
+                timerPill.classList.add("danger");
+            }
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                if (!answered) {
+                    document.getElementById("media-stage").classList.add("blurred");
+                    document.getElementById("time-up-overlay").classList.add("visible");
+                }
+            }
+        }, 1000);
+    }
+
+    function toggleVoiceDemo() {
+        var bars = document.getElementById("wave-bars");
+        var btn = document.getElementById("play-voice-btn");
+        if (bars.classList.contains("playing")) {
+            stopAudio();
+            return;
+        }
+        bars.classList.add("playing");
+        btn.textContent = "❚❚";
+        var item = cases[currentIdx];
+        var spoken = safeSpeak(item.voiceText);
+        if (!spoken) {
+            setTimeout(stopWaveUI, 3500);
+        }
+    }
+
+    function submitAnswer(userSaysFake) {
+        if (answered) return;
+        answered = true;
+        if (timerInterval) clearInterval(timerInterval);
+        stopAudio();
+
+        document.getElementById("media-stage").classList.remove("blurred");
+        document.getElementById("time-up-overlay").classList.remove("visible");
+        document.getElementById("choice-grid").style.display = "none";
+
+        var item = cases[currentIdx];
+        var isCorrect = (userSaysFake === item.isFake);
+        if (isCorrect) score++;
+
+        var fbCard = document.getElementById("feedback-card");
+        var fbStatus = document.getElementById("feedback-status");
+        fbCard.classList.remove("correct", "wrong");
+        fbCard.classList.add("visible", isCorrect ? "correct" : "wrong");
+
+        fbStatus.textContent = isCorrect
+            ? "✅ Верно! Это " + (item.isFake ? "дипфейк" : "реальность")
+            : "❌ Ошибка! На самом деле это " + (item.isFake ? "дипфейк" : "реальность");
+
+        document.getElementById("feedback-clue").textContent = "🔍 Улика: " + item.clue;
+        document.getElementById("feedback-text").textContent = item.explanation;
+    }
+
+    function nextQuestion() {
+        currentIdx++;
+        if (currentIdx < cases.length) {
+            loadQuestion();
+        } else {
+            showResults();
+        }
+    }
+
+    function showResults() {
+        document.getElementById("progress-fill").style.width = "100%";
+        document.getElementById("screen-quiz").style.display = "none";
+        document.getElementById("screen-result").style.display = "block";
+
+        document.getElementById("final-score").textContent = score + " / " + cases.length;
+
+        var verdict = "";
+        var desc = "";
+
+        if (score <= 2) {
+            verdict = "Автопилот скроллинга включён";
+            desc = "В быстром потоке видео и голосовых глаз легко верит подделке. Открой памятку «4 точки проверки», чтобы выработать цифровой иммунитет.";
+        } else if (score <= 4) {
+            verdict = "Неплохо, но нейросеть ещё может обмануть";
+            desc = "Ты замечаешь очевидные фейки, но при дефиците времени качественные дипфейки всё ещё сбивают с толку.";
+        } else {
+            verdict = "Высокий цифровой иммунитет";
+            desc = "Отличный результат! Ты умеешь тормозить автопилот и замечать визуальные и звуковые маркеры ИИ.";
+        }
+
+        document.getElementById("final-verdict").textContent = verdict;
+        document.getElementById("final-desc").textContent = desc;
+    }
+
+    // Bind events reliably for mobile Safari, Chrome, Yandex, Telegram WebView
+    document.getElementById("tab-test").addEventListener("click", function() { switchTab("test"); });
+    document.getElementById("tab-guide").addEventListener("click", function() { switchTab("guide"); });
+    document.getElementById("btn-start").addEventListener("click", startQuiz);
+    document.getElementById("btn-real").addEventListener("click", function() { submitAnswer(false); });
+    document.getElementById("btn-fake").addEventListener("click", function() { submitAnswer(true); });
+    document.getElementById("btn-next").addEventListener("click", nextQuestion);
+    document.getElementById("btn-to-guide").addEventListener("click", function() { switchTab("guide"); });
+    document.getElementById("btn-restart").addEventListener("click", startQuiz);
+    document.getElementById("btn-back-test").addEventListener("click", function() { switchTab("test"); });
+    document.getElementById("play-voice-btn").addEventListener("click", toggleVoiceDemo);
+})();
+</script>
+
+</body>
+</html>
